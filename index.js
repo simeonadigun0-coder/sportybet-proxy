@@ -177,4 +177,12 @@ app.post('/markets-batch', async (req, res) => {
 app.get('/health', (req, res) => res.json({ status: 'ok', service: 'sportybet-proxy' }))
 
 const PORT = process.env.PORT || 3001
+// Keep alive ping every 14 minutes
+const PROXY_URL = process.env.RENDER_EXTERNAL_URL || 'http://localhost:3001'
+setInterval(async () => {
+  try {
+    await fetch(`${PROXY_URL}/health`)
+    console.log('Keep-alive ping sent')
+  } catch { /* silent */ }
+}, 14 * 60 * 1000)
 app.listen(PORT, () => console.log(`Proxy running on port ${PORT}`))
