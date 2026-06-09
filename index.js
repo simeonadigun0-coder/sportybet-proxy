@@ -173,6 +173,26 @@ app.post('/markets-batch', async (req, res) => {
     return res.status(500).json({ error: 'Proxy error', detail: String(err) })
   }
 })
+// Proxy for creating booking codes
+app.post('/share', async (req, res) => {
+  const proxyKey = req.headers['x-proxy-key']
+  if (proxyKey !== 'grooveslip_proxy_2026') {
+    return res.status(401).json({ error: 'Unauthorized' })
+  }
+
+  try {
+    const response = await fetch('https://www.sportybet.com/api/ng/orders/share', {
+      method: 'POST',
+      headers: SPORTYBET_HEADERS,
+      body: JSON.stringify(req.body),
+    })
+
+    const data = await response.json()
+    return res.json(data)
+  } catch (err) {
+    return res.status(500).json({ error: 'Proxy error', detail: String(err) })
+  }
+})
 
 app.get('/health', (req, res) => res.json({ status: 'ok', service: 'sportybet-proxy' }))
 
